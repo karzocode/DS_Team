@@ -98,7 +98,7 @@ namespace DSA_Project
 
             Movie movie = (Movie)dgvMovies.Rows[e.RowIndex].Tag;
             MovieService.SelectedMovie = movie;
-            using (MovieDetailsForm details = new MovieDetailsForm())
+            using (MovieDetailsForm details = new MovieDetailsForm(movie))
                 details.ShowDialog(this);
             FilterMovies();
         }

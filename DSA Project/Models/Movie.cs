@@ -8,9 +8,20 @@
         public int Duration { get; set; }
         public double Rating { get; set; }
         public string Description { get; set; }
-        public string ShowTime { get; set; }
-        public decimal Price { get; set; }
+        public string Showtimes { get; set; }
+        public decimal TicketPrice { get; set; }
         public Showtime Showtime { get; set; }
 
+        public string ShowTime
+        {
+            get { return Showtimes; }
+            set { Showtimes = value; }
+        }
+
+        public decimal Price
+        {
+            get { return TicketPrice; }
+            set { TicketPrice = value; }
+        }
     }
 }

@@ -9,5 +9,16 @@
         public int Status { get; set; }
 
         public string Name { get; set; }
+
+        public Seat()
+        {
+        }
+
+        public Seat(string name, int row, int column)
+        {
+            Name = name;
+            Row = row;
+            Column = column;
+        }
     }
 }

@@ -6,6 +6,9 @@ namespace DSA_Project
 {
     public partial class Welcome : Form
     {
+        private Size originalSize;
+        private Point originalLocation;
+
         public Welcome()
         {
             InitializeComponent();
@@ -13,7 +16,8 @@ namespace DSA_Project
 
         private void Welcome_Load(object sender, EventArgs e)
         {
-            // TODO (Task 01): Initialize welcome screen if needed.
+            originalSize = pictureBox1.Size;
+            originalLocation = pictureBox1.Location;
         }
 
         private void pictureBox1_Click(object sender, EventArgs e)
@@ -25,11 +29,8 @@ namespace DSA_Project
 
         private void pictureBox1_MouseEnter(object sender, EventArgs e)
         {
-             pictureBox1.Size = new Size
-             (
-                originalSize.Width + 6,
-                originalSize.Height + 4
-             );
+            pictureBox1.Size = new Size(originalSize.Width + 6, originalSize.Height + 4);
+            pictureBox1.Location = new Point(originalLocation.X - 3, originalLocation.Y - 2);
         }
 
         private void pictureBox1_MouseLeave(object sender, EventArgs e)

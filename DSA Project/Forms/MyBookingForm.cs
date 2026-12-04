@@ -1,101 +1,101 @@
-
 using System;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace DSA_Project
 {
-          public partial class MyBookingForm : Form
-          {
-                    private string movieName;
-                    private string showTime;
-                    private string seats;
-                    private int ticketsCount;
-                    private decimal ticketPrice;
-                    private bool canConfirm;
+    public partial class MyBookingForm : Form
+    {
+        private readonly Movie movie;
+        private readonly string seats;
 
-                    public MyBookingForm()
-                    {
-                              InitializeComponent();
+        public MyBookingForm()
+            : this(MovieService.SelectedMovie, string.Empty)
+        {
+        }
 
-                              movieName = "";
-                              showTime = "";
-                              seats = "";
-                              ticketsCount = 0;
-                              ticketPrice = 0;
-                              canConfirm = false;
-                    }
+        public MyBookingForm(Movie movie, string seats)
+        {
+            InitializeComponent();
+            this.movie = movie;
+            this.seats = seats ?? string.Empty;
+        }
 
-                    public MyBookingForm(
-                        string movieName,
-                        string showTime,
-                        string seats,
-                        int ticketsCount,
-                        decimal ticketPrice)
-                    {
-                              InitializeComponent();
+        private void MyBookingForm_Load(object sender, EventArgs e)
+        {
+            lblMovieName.Text = movie != null ? movie.Title : "No movie selected";
+            lblShowTime.Text = movie != null && !string.IsNullOrWhiteSpace(movie.Showtimes)
+                ? movie.Showtimes
+                : "No showtime available";
+            lblSeats.Text = seats;
 
-                              this.movieName = movieName;
-                              this.showTime = showTime;
-                              this.seats = seats;
-                              this.ticketsCount = ticketsCount;
-                              this.ticketPrice = ticketPrice;
+            int seatCount = CountSeats(seats);
+            lblTicketsCount.Text = seatCount.ToString();
+            lblTotalPrice.Text = movie != null
+                ? (movie.TicketPrice * seatCount).ToString("C2")
+                : 0m.ToString("C2");
+            picConfirmBooking.Enabled = movie != null && seatCount > 0;
+        }
 
-                              canConfirm =
-                                  ticketsCount > 0 &&
-                                  !string.IsNullOrWhiteSpace(seats);
-                    }
+        private void picConfirm_Click(object sender, EventArgs e)
+        {
+            int seatCount = CountSeats(seats);
+            if (movie == null || seatCount == 0)
+            {
+                MessageBox.Show(
+                    this,
+                    "Select a movie and at least one seat before confirming.",
+                    "Booking",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
 
-                    private void MyBookingForm_Load(object sender, EventArgs e)
-                    {
-                              lblMovieName.Text = movieName;
-                              lblShowTime.Text = showTime;
-                              lblSeats.Text = seats;
-                              lblTicketsCount.Text =
-                                  ticketsCount.ToString();
+            try
+            {
+                Booking booking = BookingService.Confirm(movie, seats, seatCount);
+                MessageBox.Show(
+                    this,
+                    TicketService.CreateTicketText(booking),
+                    "Electronic Ticket",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                DialogResult = DialogResult.OK;
+                Close();
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(this, ex.Message, "Invalid booking", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show(this, ex.Message, "Booking failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
 
-                              decimal totalPrice =
-                                  ticketPrice * ticketsCount;
+        private void picBackToSeats_Click(object sender, EventArgs e)
+        {
+            DialogResult = DialogResult.Cancel;
+            Close();
+        }
 
-                              lblTotalPrice.Text =
-                                  totalPrice.ToString("C2");
+        private void picBack_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
 
-                              picConfirmBooking.Enabled =
-                                  canConfirm;
-                    }
+        private static int CountSeats(string seatNames)
+        {
+            if (string.IsNullOrWhiteSpace(seatNames))
+                return 0;
 
-                    private void picConfirm_Click(object sender, EventArgs e)
-                    {
-                              if (!canConfirm)
-                              {
-                                        MessageBox.Show(
-                                            "Booking cannot be confirmed.",
-                                            "Booking",
-                                            MessageBoxButtons.OK,
-                                            MessageBoxIcon.Warning);
+            int count = 0;
+            foreach (string seat in seatNames.Split(','))
+            {
+                if (!string.IsNullOrWhiteSpace(seat))
+                    count++;
+            }
 
-                                        return;
-                              }
-
-                              MessageBox.Show(
-                                  "Booking confirmed successfully!",
-                                  "Electronic Ticket",
-                                  MessageBoxButtons.OK,
-                                  MessageBoxIcon.Information);
-
-                              DialogResult = DialogResult.OK;
-                              Close();
-                    }
-
-                    private void picBackToSeats_Click(object sender, EventArgs e)
-                    {
-                              DialogResult = DialogResult.Cancel;
-                              Close();
-                    }
-
-                    private void picBack_Click(object sender, EventArgs e)
-                    {
-                              Close();
-                    }
-          }
-}﻿
+            return count;
+        }
+    }
+}

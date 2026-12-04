@@ -20,11 +20,15 @@ namespace DSA_Project
             if (string.IsNullOrWhiteSpace(seatNames))
                 throw new ArgumentException("At least one seat must be selected.", "seatNames");
 
+            string[] requestedSeats = seatNames.Split(',');
+            if (requestedSeats.Length != seatCount)
+                throw new ArgumentException("Seat count must match the selected seats.", "seatCount");
+
             if (!SeatService.AreSeatsAvailable(movie, seatNames))
                 throw new InvalidOperationException("One or more selected seats are no longer available.");
 
             string customerName = AuthenticationService.CurrentCustomer != null &&
-                                  !string.IsNullOrWhiteSpace(AuthenticationService.CurrentCustomer.FullName)
+                                !string.IsNullOrWhiteSpace(AuthenticationService.CurrentCustomer.FullName)
                 ? AuthenticationService.CurrentCustomer.FullName
                 : "Guest";
 
@@ -38,7 +42,6 @@ namespace DSA_Project
                 TotalPrice = movie.TicketPrice * seatCount,
                 BookingDate = DateTime.Now
             };
-            nextBookingNumber++;
 
             // Process through FIFO queue before finalizing seats and history.
             requests.Enqueue(request);
@@ -47,6 +50,7 @@ namespace DSA_Project
             if (!SeatService.BookSeats(movie, confirmedBooking.Seats))
                 throw new InvalidOperationException("One or more selected seats are no longer available.");
 
+            nextBookingNumber++;
             history.AddFirst(confirmedBooking);
 
             return confirmedBooking;

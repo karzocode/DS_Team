@@ -36,8 +36,6 @@ namespace DSA_Project
 
         private void picBack_Click(object sender, EventArgs e)
         {
-            Form nextForm = customerView ? (Form)new Home() : new AdminDashboard();
-            nextForm.Show();
             Close();
         }
 

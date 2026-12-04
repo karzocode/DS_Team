@@ -11,51 +11,46 @@ namespace DSA_Project
         public MovieDetailsForm()
         {
             InitializeComponent();
+            movie = MovieService.SelectedMovie;
         }
 
-        // Constuctor that receives the selected movie
         public MovieDetailsForm(Movie selectedMovie)
         {
             InitializeComponent();
             movie = selectedMovie;
         }
+
         private void MovieDetailsForm_Load(object sender, EventArgs e)
         {
             if (movie == null)
             {
-                movieTitle.Text = "Movie not found";
-                movieInfo.Text = "";
-                movieDescription.Text = "";
-                movieShowTime.Text = "";
+                label1.Text = "Movie not found";
+                lblInfo.Text = string.Empty;
+                lblDescription.Text = string.Empty;
+                lblShowTime.Text = string.Empty;
                 return;
             }
 
-            movieTitle.Text = movie.Title;
-
-            movieInfo.Text =
+            label1.Text = movie.Title;
+            lblInfo.Text =
                 movie.Genre + " | " +
-                movie.Duration + " | " +
-                movie.Rating + " | " +
-                movie.Price;
-
-            movieDescription.Text = movie.Description;
-
-            movieShowTime.Text = movie.Showtime != null
-                ? movie.Showtime.DisplayText
-                : "No showtime available";
+                movie.Duration + " min | " +
+                movie.Rating.ToString("0.0") + " | " +
+                movie.TicketPrice.ToString("C2");
+            lblDescription.Text = movie.Description;
+            lblShowTime.Text = string.IsNullOrWhiteSpace(movie.Showtimes)
+                ? "No showtime available"
+                : movie.Showtimes;
         }
 
         private void picChooseSeats_Click(object sender, EventArgs e)
         {
-             if (movie == null)
+            if (movie == null)
                 return;
 
             MovieService.SelectedMovie = movie;
-
-            SeatSelection seatForm = new SeatSelection();
-            seatForm.Show();
-
-            this.Hide();
+            using (SeatSelection seatForm = new SeatSelection(movie))
+                seatForm.ShowDialog(this);
         }
 
         private void picBack_Click(object sender, EventArgs e)

@@ -52,6 +52,14 @@ namespace DSA_Project
                 throw new ArgumentNullException("movie");
             if (String.IsNullOrWhiteSpace(movie.Title))
                 throw new ArgumentException("Movie title is required.", "movie");
+            if (String.IsNullOrWhiteSpace(movie.Genre))
+                throw new ArgumentException("Movie genre is required.", "movie");
+            if (movie.Duration <= 0)
+                throw new ArgumentException("Movie duration must be greater than zero.", "movie");
+            if (!(movie.Rating >= 0 && movie.Rating <= 10))
+                throw new ArgumentException("Movie rating must be between 0 and 10.", "movie");
+            if (movie.TicketPrice <= 0)
+                throw new ArgumentException("Ticket price must be greater than zero.", "movie");
 
             movie.Title = movie.Title.Trim();
             if (movieIndex.Search(movie.Title) != null)
@@ -70,6 +78,7 @@ namespace DSA_Project
 
             movieIndex.Delete(movie.Title);
             movies.Remove(id);
+            SeatService.RemoveMovie(movie);
             if (SelectedMovie == movie)
                 SelectedMovie = null;
             return true;

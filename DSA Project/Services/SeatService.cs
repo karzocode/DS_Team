@@ -1,156 +1,113 @@
 using System;
 using System.Collections.Generic;
 
-using System.Collections.Generic;
-
-namespace DSA_project
+namespace DSA_Project
 {
-          public class SeatService
-          {
-                    private Dictionary<string, byte[,]> seatMaps =
-                        new Dictionary<string, byte[,]>();
+    public static class SeatService
+    {
+        public static void AddMovie(Movie movie)
+        {
+            if (movie == null)
+                throw new ArgumentNullException("movie");
 
-                    // Add Movie
-                    public void AddMovie(string movieId)
-                    {
-                              if (!seatMaps.ContainsKey(movieId))
-                              {
-                                        seatMaps[movieId] = new byte[5, 8];
+            SeatArray.AddMovie(
+                movie.Id,
+                string.Equals(movie.Title, "Interstellar", StringComparison.OrdinalIgnoreCase));
+        }
 
-                                        if (movieId == "Interstellar")
-                                        {
-                                                  seatMaps[movieId][0, 2] = 1;
-                                                  seatMaps[movieId][0, 3] = 1;
-                                                  seatMaps[movieId][1, 4] = 1;
-                                                  seatMaps[movieId][2, 1] = 1;
-                                                  seatMaps[movieId][3, 5] = 1;
-                                        }
-                              }
-                    }
+        public static void RemoveMovie(Movie movie)
+        {
+            if (movie != null)
+                SeatArray.RemoveMovie(movie.Id);
+        }
 
-                    // Remove Movie
-                    public void RemoveMovie(string movieId)
-                    {
-                              seatMaps.Remove(movieId);
-                    }
+        public static byte GetStatus(Movie movie, int row, int column)
+        {
+            if (movie == null)
+                throw new ArgumentNullException("movie");
 
-                    // Is Booked
-                    public bool IsBooked(string movieId, string seatName)
-                    {
-                              int row;
-                              int column;
+            return SeatArray.GetStatus(movie.Id, row, column);
+        }
 
-                              if (!TryGetPosition(seatName, out row, out column))
-                                        return false;
+        public static int GetAvailableSeatCount(Movie movie)
+        {
+            if (movie == null)
+                throw new ArgumentNullException("movie");
 
-                              if (!seatMaps.ContainsKey(movieId))
-                                        return false;
+            int available = 0;
+            for (int row = 0; row < SeatArray.Rows; row++)
+            {
+                for (int column = 0; column < SeatArray.Columns; column++)
+                {
+                    if (!SeatArray.IsBooked(movie.Id, row, column))
+                        available++;
+                }
+            }
 
-                              return seatMaps[movieId][row, column] == 1;
-                    }
+            return available;
+        }
 
-                    // Are Seats Available
-                    public bool AreSeatsAvailable(string movieId, string seatNames)
-                    {
-                              if (!seatMaps.ContainsKey(movieId))
-                                        return false;
+        public static bool AreSeatsAvailable(Movie movie, string seatNames)
+        {
+            if (movie == null || string.IsNullOrWhiteSpace(movie.Id))
+                return false;
 
-                              List<string> seats = SplitSeatNames(seatNames);
+            List<Seat> seats;
+            return TryParseSeats(seatNames, out seats) &&
+                   SeatArray.AreAvailable(movie.Id, seats);
+        }
 
-                              if (seats.Count == 0)
-                                        return false;
+        public static bool BookSeats(Movie movie, string seatNames)
+        {
+            if (movie == null || string.IsNullOrWhiteSpace(movie.Id))
+                return false;
 
-                              foreach (string seat in seats)
-                              {
-                                        int row;
-                                        int column;
+            List<Seat> seats;
+            return TryParseSeats(seatNames, out seats) &&
+                   SeatArray.BookSeats(movie.Id, seats);
+        }
 
-                                        if (!TryGetPosition(seat, out row, out column))
-                                                  return false;
+        private static bool TryParseSeats(string seatNames, out List<Seat> seats)
+        {
+            seats = new List<Seat>();
+            if (string.IsNullOrWhiteSpace(seatNames))
+                return false;
 
-                                        if (seatMaps[movieId][row, column] == 1)
-                                                  return false;
-                              }
+            HashSet<string> uniqueNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string[] names = seatNames.Split(',');
+            foreach (string value in names)
+            {
+                string name = value.Trim().ToUpperInvariant();
+                int row;
+                int column;
+                if (!uniqueNames.Add(name) || !TryGetPosition(name, out row, out column))
+                    return false;
 
-                              return true;
-                    }
+                seats.Add(new Seat(name, row, column));
+            }
 
-                    // Book Seats
-                    public bool BookSeats(string movieId, string seatNames)
-                    {
-                              if (!AreSeatsAvailable(movieId, seatNames))
-                                        return false;
+            return seats.Count > 0;
+        }
 
-                              List<string> seats = SplitSeatNames(seatNames);
+        private static bool TryGetPosition(string seatName, out int row, out int column)
+        {
+            row = -1;
+            column = -1;
+            if (string.IsNullOrWhiteSpace(seatName))
+                return false;
 
-                              foreach (string seat in seats)
-                              {
-                                        int row;
-                                        int column;
+            string name = seatName.Trim().ToUpperInvariant();
+            if (name.Length < 2 || name[0] < 'A' || name[0] >= 'A' + SeatArray.Rows)
+                return false;
 
-                                        TryGetPosition(seat, out row, out column);
+            int seatNumber;
+            if (!int.TryParse(name.Substring(1), out seatNumber) ||
+                seatNumber < 1 || seatNumber > SeatArray.Columns)
+                return false;
 
-                                        seatMaps[movieId][row, column] = 1;
-                              }
-
-                              return true;
-                    }
-
-                    // Split Seat Names
-                    public List<string> SplitSeatNames(string seatNames)
-                    {
-                              List<string> seats = new List<string>();
-
-                              if (string.IsNullOrWhiteSpace(seatNames))
-                                        return seats;
-
-                              string[] parts = seatNames.Split(',');
-
-                              foreach (string seat in parts)
-                              {
-                                        string name = seat.Trim().ToUpper();
-
-                                        if (name != "")
-                                                  seats.Add(name);
-                              }
-
-                              return seats;
-                    }
-
-                    // Try Get Position
-                    public bool TryGetPosition(
-                        string seatName, out int row, out int column)
-                    {
-                              row = -1;
-                              column = -1;
-
-                              if (string.IsNullOrWhiteSpace(seatName))
-                                        return false;
-
-                              seatName = seatName.Trim().ToUpper();
-
-                              if (seatName.Length < 2 || seatName.Length > 2)
-                                        return false;
-
-                              char rowLetter = seatName[0];
-
-                              if (rowLetter < 'A' || rowLetter > 'E')
-                                        return false;
-
-                              int seatNumber;
-
-                              if (!int.TryParse(seatName.Substring(1), out seatNumber))
-                                        return false;
-
-                              if (seatNumber < 1 || seatNumber > 8)
-                                        return false;
-
-                              row = rowLetter - 'A';
-                              column = seatNumber - 1;
-
-                              return true;
-                    }
-          }
+            row = name[0] - 'A';
+            column = seatNumber - 1;
+            return true;
+        }
+    }
 }
-
-

@@ -14,6 +14,22 @@ namespace DSA_Project
             InitializeComponent();
         }
 
+        public static void ShowLogin()
+        {
+            foreach (Form form in Application.OpenForms)
+            {
+                Login login = form as Login;
+                if (login != null)
+                {
+                    login.Show();
+                    login.Activate();
+                    return;
+                }
+            }
+
+            new Login().Show();
+        }
+
         private void Login_Load(object sender, EventArgs e)
         {
             loginButtonOriginalSize = pictureBox1.Size;

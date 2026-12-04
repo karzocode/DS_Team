@@ -1,28 +1,59 @@
-﻿# DS_Team — Starter Project (Cinema Ticket Booking System)
+# DS_Team — Cinema Ticket Booking System
 
-نسخة البداية للفريق (**Starter Template**): جميع الشاشات والتصميمات داخل مجلد `Forms/` (ملفات `.Designer.cs` و `.resx`) مضبوطة وجاهزة كما هي، بينما ملفات الكود في `Models/` و `DataStructures/` و `Services/` وملفات `.cs` للفورم فارغة وجاهزة لكتابة اللوجيك الخاص بكل تاسك.
+A Windows Forms desktop application for browsing movies, selecting seats, and
+managing cinema bookings. The project is also a practical demonstration of
+using classic data structures in an application workflow.
 
-## هيكل المجلد
+## Features
+
+- Customer and administrator demo sign-in.
+- Movie search by title or genre, with movie details and available showtimes.
+- Per-movie seat maps, seat availability checks, and undo for seat selection.
+- Booking confirmation with a generated electronic ticket.
+- Customer booking history and an administrator overview of movies, bookings,
+  ticket sales, and available seats.
+- Movie management for administrators.
+
+## Data structures
+
+| Structure | Use |
+| --- | --- |
+| Binary search tree | Indexes movies by title and returns them in title order. |
+| Dictionary | Looks up movies by ID. |
+| Two-dimensional array | Tracks the 5 × 8 seat map for each movie. |
+| Queue | Processes booking requests in FIFO order. |
+| Linked list | Keeps the newest booking at the beginning of booking history. |
+| Stack | Supports undoing the most recent seat selection. |
+
+## Run the application
+
+1. Use Windows with Visual Studio and the **.NET Framework 4.8 Developer Pack**.
+2. Open `DSA Project.sln`.
+3. Build the solution and start the application.
+
+If Windows blocks downloaded `.resx` resources, run `Fix-BuildErrors.bat` from
+the repository directory and rebuild the solution.
+
+## Demo accounts
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Administrator | `admin` | `1234` |
+| Customer | `user` | `1234` |
+
+These are public demonstration credentials, not production authentication.
+Accounts, movies, bookings, and seat reservations are held in memory and reset
+when the application exits.
+
+## Project layout
 
 ```text
-DS_Team/
-├── DSA Project.sln
-├── Fix-BuildErrors.bat
-├── README.md
-└── DSA Project/
-    ├── Program.cs
-    ├── App.config
-    ├── DSA Project.csproj
-    ├── Properties/
-    ├── Models/           # كلاسات فارغة جاهزة للتنفيذ (Booking, Customer, Movie, Seat, Showtime)
-    ├── DataStructures/   # هياكل بيانات فارغة (MovieDictionary, MovieBST, SeatArray, UndoStack, BookingQueue, BookingHistoryList)
-    ├── Services/         # خدمات فارغة (AuthenticationService, MovieService, SeatService, BookingService, TicketService)
-    └── Forms/            # التصميمات كاملة (.Designer.cs + .resx) + دوال Event Handlers جاهزة للوجيك داخل .cs
+DSA Project/
+├── DataStructures/   # Movie index, seat array, booking queue/history, undo stack
+├── Forms/            # WinForms screens and their designer resources
+├── Models/           # Movie, customer, seat, showtime, and booking models
+└── Services/         # Authentication, movie, seat, booking, and ticket logic
 ```
 
-## التشغيل
-
-1. افتح `DS_Team/DSA Project.sln` في Visual Studio على Windows.
-2. المشروع يبني (`Build`) مباشرةً بدون أخطاء ويشغّل شاشة `Welcome`.
-3. لو ظهرت مشكلة "mark of the web" على ملفات `.resx` بعد تحميل المشروع كـ `.zip`، شغّل `Fix-BuildErrors.bat` داخل مجلد `DS_Team`.
-4. راجع أوراق التاسكات داخل `DSA Project/Docs/` لتنفيذ المهام وتوزيع الملفات على أعضاء الفريق.
+The application targets **.NET Framework 4.8** and Windows Forms; building or
+running it requires Windows desktop development tooling.

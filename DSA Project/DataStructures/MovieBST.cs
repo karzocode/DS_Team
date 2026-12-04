@@ -26,6 +26,10 @@ namespace DSA_Project
 
         public bool Insert(Movie movie)
         {
+            if (movie == null)
+                throw new ArgumentNullException("movie");
+            if (String.IsNullOrWhiteSpace(movie.Title))
+                throw new ArgumentException("Movie title is required.", "movie");
             if (Search(movie.Title) != null)
                 return false;
 
@@ -48,6 +52,9 @@ namespace DSA_Project
 
         public Movie Search(string title)
         {
+            if (String.IsNullOrWhiteSpace(title))
+                return null;
+
             Node current = root;
             while (current != null)
             {
@@ -61,6 +68,8 @@ namespace DSA_Project
 
         public bool Delete(string title)
         {
+            if (String.IsNullOrWhiteSpace(title))
+                return false;
             if (Search(title) == null)
                 return false;
 

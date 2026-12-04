@@ -6,7 +6,8 @@ namespace DSA_Project
     public static class AuthenticationService
     {
         // Note: This is a teaching project; credentials are stored in-memory only inside accounts.
-        private static readonly Dictionary<string, Customer> accounts = new Dictionary<string, Customer>();
+        private static readonly Dictionary<string, Customer> accounts =
+            new Dictionary<string, Customer>(StringComparer.OrdinalIgnoreCase);
 
         public static Customer CurrentCustomer { get; set; }
 
@@ -34,7 +35,7 @@ namespace DSA_Project
             if (string.IsNullOrWhiteSpace(username) || password == null)
                 return null;
 
-            string key = username.Trim().ToLower();
+            string key = username.Trim();
             Customer account;
             if (!accounts.TryGetValue(key, out account))
                 return null;

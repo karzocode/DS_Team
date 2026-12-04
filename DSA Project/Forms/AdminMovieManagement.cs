@@ -107,6 +107,11 @@ namespace DSA_Project
                         MessageBox.Show(this, ex.Message, "Duplicate title",
                                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
+                    catch (ArgumentException ex)
+                    {
+                        MessageBox.Show(this, ex.Message, "Invalid movie",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
             }
         }
