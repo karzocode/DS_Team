@@ -2,6 +2,12 @@
 {
     public class Seat
     {
-        // TODO (Task 01): Add Seat properties here.
+        public int Row { get; set; }
+        public int Column { get; set; }
+
+        // 0 = Free, 1 = Booked, 2 = Selected
+        public int Status { get; set; }
+
+        public string Name { get; set; }
     }
 }
