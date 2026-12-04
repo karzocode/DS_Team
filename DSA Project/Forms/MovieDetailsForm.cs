@@ -6,26 +6,61 @@ namespace DSA_Project
 {
     public partial class MovieDetailsForm : Form
     {
-        // TODO (Task 01): Add fields and constructors accepting Movie details here.
+        private Movie movie;
 
         public MovieDetailsForm()
         {
             InitializeComponent();
         }
 
+        // Constuctor that receives the selected movie
+        public MovieDetailsForm(Movie selectedMovie)
+        {
+            InitializeComponent();
+            movie = selectedMovie;
+        }
         private void MovieDetailsForm_Load(object sender, EventArgs e)
         {
-            // TODO (Task 01): Display movie title, info, description, and showtime.
+            if (movie == null)
+            {
+                movieTitle.Text = "Movie not found";
+                movieInfo.Text = "";
+                movieDescription.Text = "";
+                movieShowTime.Text = "";
+                return;
+            }
+
+            movieTitle.Text = movie.Title;
+
+            movieInfo.Text =
+                movie.Genre + " | " +
+                movie.Duration + " | " +
+                movie.Rating + " | " +
+                movie.Price;
+
+            movieDescription.Text = movie.Description;
+
+            movieShowTime.Text = movie.Showtime != null
+                ? movie.Showtime.DisplayText
+                : "No showtime available";
         }
 
         private void picChooseSeats_Click(object sender, EventArgs e)
         {
-            // TODO (Task 01): Store selected movie and open SeatSelection.
+             if (movie == null)
+                return;
+
+            MovieService.SelectedMovie = movie;
+
+            SeatSelection seatForm = new SeatSelection();
+            seatForm.Show();
+
+            this.Hide();
         }
 
         private void picBack_Click(object sender, EventArgs e)
         {
-            // TODO (Task 01): Close MovieDetailsForm.
+            this.Close();
         }
     }
 }
