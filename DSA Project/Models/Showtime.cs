@@ -2,6 +2,17 @@
 {
     public class Showtime
     {
-        // TODO (Task 01): Add Showtime properties here.
+        public string Id { get; set; }
+        public string Time { get; set; }
+        public string Hall { get; set; }
+        public decimal TicketPrice { get; set; }
+
+        public string DisplayText
+        {
+            get
+            {
+                return Time + " - " + Hall;
+            }
+        }
     }
 }
