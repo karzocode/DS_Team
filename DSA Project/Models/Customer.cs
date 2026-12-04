@@ -2,6 +2,9 @@
 {
     public class Customer
     {
-        // TODO (Task 01): Add Customer properties here.
+        public string Username { get; set; }
+        public string Password { get; set; }
+        public string FullName { get; set; }
+        public bool IsAdmin { get; set; }
     }
 }
