@@ -18,17 +18,24 @@ namespace DSA_Project
 
         private void pictureBox1_Click(object sender, EventArgs e)
         {
-            // TODO (Task 01): Open Login form and hide Welcome.
+            Login loginForm = new Login();
+            loginForm.Show();
+            this.Hide();
         }
 
         private void pictureBox1_MouseEnter(object sender, EventArgs e)
         {
-            // TODO (Task 01): Add hover enter effect on entry button.
+             pictureBox1.Size = new Size
+             (
+                originalSize.Width + 6,
+                originalSize.Height + 4
+             );
         }
 
         private void pictureBox1_MouseLeave(object sender, EventArgs e)
         {
-            // TODO (Task 01): Restore button size/position on hover leave.
+            pictureBox1.Size = originalSize;
+            pictureBox1.Location = originalLocation;
         }
     }
 }
